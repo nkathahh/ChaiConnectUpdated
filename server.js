@@ -6,6 +6,7 @@ const path = require('path');
 const crypto = require('crypto');
 const session = require('express-session');
 const cors = require('cors');
+const config = require('./config');
 
 
 const app = express();
@@ -15,7 +16,7 @@ app.use(express.static('public'));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 app.use(session({
-  secret: 'chaiconnect-secret-key',
+  secret: config.sessionSecret,
   resave: false,
   saveUninitialized: false,
   cookie: { secure: false }
@@ -60,13 +61,7 @@ app.get('/', (req, res) => {
 });
 
 // DB connection
-const db = mysql.createConnection({
-  host: 'localhost',
-  user: 'root',
-  password: 'DBSB3272',
-  database: 'chaiconnect',
-  port:3307
-});
+const db = mysql.createConnection(config.db);
 
 db.connect(err => {
   if (err) throw err;

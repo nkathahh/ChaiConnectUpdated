@@ -1,13 +1,14 @@
 const mysql = require('mysql');
 const bcrypt = require('bcrypt');
+const config = require('./config');
 
-const db = mysql.createConnection({
-  host: 'localhost',
-  user: 'root',
-  password: 'DBSB3272',
-  database: 'chaiconnect',
-  port:3307
-});
+const { ADMIN_NAME, ADMIN_ID_NUMBER, ADMIN_EMAIL, ADMIN_PHONE, ADMIN_GENDER, ADMIN_PASSWORD } = process.env;
+if (!ADMIN_NAME || !ADMIN_ID_NUMBER || !ADMIN_EMAIL || !ADMIN_PHONE || !ADMIN_PASSWORD) {
+  console.error('Fill in the ADMIN_ lines in .env first. See .env.example.');
+  process.exit(1);
+}
+
+const db = mysql.createConnection(config.db);
 
 db.connect(err => {
   if (err) throw err;
@@ -15,12 +16,12 @@ db.connect(err => {
 });
 
 async function addAdmin() {
-  const name = 'Brenda Kendi';
-  const id_number = 98765432;
-  const email = 'bkendi@chaiconnect.com';
-  const phone = '0706141418';
-  const gender = 'female';
-  const password = 'Chaiconnect2025';
+  const name = ADMIN_NAME;
+  const id_number = ADMIN_ID_NUMBER;
+  const email = ADMIN_EMAIL;
+  const phone = ADMIN_PHONE;
+  const gender = ADMIN_GENDER || 'female';
+  const password = ADMIN_PASSWORD;
   const permissions = 'all';
 
   const hashedPassword = await bcrypt.hash(password, 10);
